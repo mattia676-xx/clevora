@@ -1,0 +1,16 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+/assets/*
+  Cache-Control: public, max-age=2592000
+/assets/js/*
+  Cache-Control: public, max-age=3600
+/assets/css/*
+  Cache-Control: public, max-age=3600
+/espace/*
+  X-Robots-Tag: noindex
+/admin/*
+  X-Robots-Tag: noindex
