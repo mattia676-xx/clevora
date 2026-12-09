@@ -84,12 +84,24 @@
       hp: val('website'), elapsed_ms: Date.now() - started
     };
   }
+  // copia della richiesta nel CRM di Mattia (sezione Clevora): così nessuna richiesta va persa, anche in modalità demo
+  function toCrm(p) {
+    var c = window.CLEVORA_CONFIG || {}; if (!c.crmUrl || !c.crmKey || !p.email) return Promise.resolve(false);
+    var msg = ['Stima ' + p.property_type + ' · ' + p.commune + (p.locality ? ' (' + p.locality + ')' : ''), p.surface ? p.surface + ' m²' : '',
+      'Tempi: ' + p.timing, 'Agenzie: ' + p.agencies_wanted, 'Contatto: ' + p.contact_pref + ' · ' + p.contact_lang, p.message || ''].filter(Boolean).join('\n');
+    return fetch(c.crmUrl + '/rest/v1/rpc/richiesta_sito', { method: 'POST', keepalive: true,
+      headers: { apikey: c.crmKey, Authorization: 'Bearer ' + c.crmKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_sito: 'clevora', p_tipo: 'stima', p_nome: (p.first_name + ' ' + p.last_name).trim(), p_email: p.email, p_telefono: p.phone || null,
+        p_indirizzo: [p.street, p.locality, p.commune].filter(Boolean).join(', ') || null, p_messaggio: msg.slice(0, 2900), p_lingua: C.lang }) })
+      .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
+  }
   function submit() {
     var p = payload();
     if (p.hp) { location.href = C.thanks; return; }
     btnNext.disabled = true; btnNext.textContent = (M.sending || '…') + '…'; err('send', false);
+    var crm = toCrm(p);
     if (window.CLEVORA_DEMO || !window.supabase) {
-      setTimeout(function () { try { sessionStorage.removeItem(KEY); } catch (e) {} location.href = C.thanks + '?demo=1'; }, 700);
+      crm.then(function (ok) { try { sessionStorage.removeItem(KEY); } catch (e) {} location.href = C.thanks + (ok === true ? '?crm=1' : '?demo=1'); });
       return;
     }
     var cfg = window.CLEVORA_CONFIG, sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false } });
