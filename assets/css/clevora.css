@@ -8,7 +8,7 @@
 :root{
   --ink:#0F1E2E;--ink-2:#1B2E44;--ink-3:#2C4360;
   --paper:#FBF9F5;--stone:#F3EEE5;--stone-2:#E9E2D6;
-  --brass:#C49A5C;--brass-d:#97703A;--brass-l:#E8D3B0;
+  --brass:#C49A5C;--brass-d:#845c28;--brass-l:#E8D3B0;
   --green:#2F6B4F;--red:#A23B2E;
   --muted:#5A6676;--line:rgba(15,30,46,.12);--line-2:rgba(15,30,46,.2);
   --r:14px;--r-l:22px;--shadow:0 1px 2px rgba(15,30,46,.06),0 12px 32px -12px rgba(15,30,46,.18);
@@ -378,3 +378,9 @@ textarea.input{min-height:110px;resize:vertical}
   .app-nav button{padding:8px 12px}
 }
 @media (max-width:760px){.hero::after{background:linear-gradient(180deg,rgba(10,20,32,.62) 0%,rgba(10,20,32,.5) 40%,rgba(10,20,32,.72) 75%,rgba(10,20,32,.9) 100%)}}
+
+/* === Accessibilità: contrasto WCAG AA === */
+.site-head .brand,header .brand,.nav .brand,.brand{color:#2a2520}
+.ftr .brand,footer .brand{color:#fff}
+
+.hero .eyebrow,.hero em,.hero h1 em,.bg-ink .eyebrow,.bg-ink em,.split-cta .eyebrow,.split-cta em,.plan.featured .eyebrow,.plan.featured em,.sec-ink em,.sec-ink .eyebrow,.phead.dark em,.phead.dark .eyebrow,.phead.dark h1 em{color:var(--brass-l)!important}
