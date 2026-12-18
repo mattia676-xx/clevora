@@ -38,7 +38,7 @@
     btnBack.hidden = i === 0;
     btnNext.innerHTML = i === steps.length - 1 ? (M.send || 'Envoyer') : nextLabel;
     var h = steps[i].querySelector('h1,h2'); if (h && i > 0) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   function check(i) {
     var ok = true;
@@ -53,7 +53,7 @@
       var ph = val('phone').replace(/[\s.\-()\/]/g, ''); var pok = /^\+?\d{8,15}$/.test(ph); err('phone', !pok, ph ? M.bad_phone : M.req); if (!pok) ok = false;
       var c = $('consent_share').checked; err('consent_share', !c); if (!c) ok = false;
     }
-    if (!ok) { var f = steps[i].querySelector('.err.on'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    if (!ok) { var f = steps[i].querySelector('.err.on'); if (f) f.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }
     return ok;
   }
   // un clic sur une option avance automatiquement aux étapes 1 et 4
@@ -95,22 +95,33 @@
         p_indirizzo: [p.street, p.locality, p.commune].filter(Boolean).join(', ') || null, p_messaggio: msg.slice(0, 2900), p_lingua: C.lang }) })
       .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
   }
+  var sending = false;
   function submit() {
+    if(sending) return;
     var p = payload();
     if (p.hp) { location.href = C.thanks; return; }
+    sending = true; btnBack.disabled = true;
     btnNext.disabled = true; btnNext.textContent = (M.sending || '…') + '…'; err('send', false);
-    var crm = toCrm(p);
-    if (window.CLEVORA_DEMO || !window.supabase) {
+    if (window.CLEVORA_DEMO) {
+      var crm = toCrm(p);
       crm.then(function (ok) { try { sessionStorage.removeItem(KEY); } catch (e) {} location.href = C.thanks + (ok === true ? '?crm=1' : '?demo=1'); });
       return;
     }
+    if (!window.supabase) {
+      sending = false; btnBack.disabled = false; err('send', true); btnNext.disabled = false; btnNext.innerHTML = M.send || 'Envoyer';
+      return;
+    }
+    Promise.resolve().then(function () {
     var cfg = window.CLEVORA_CONFIG, sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false } });
-    sb.rpc('submit_lead', { p: p }).then(function (res) {
+    return sb.rpc('submit_lead', { p: p });
+    }).then(function (res) {
       if (res.error || !res.data || !res.data.ok) throw res.error || new Error('rejected');
       try { sessionStorage.removeItem(KEY); } catch (e) {}
+      // La richiesta è stata accettata. Solo ora invia la copia al CRM.
+      toCrm(p);
       location.href = C.thanks + (res.data.available === 0 ? '?wait=1' : '');
     }).catch(function () {
-      err('send', true); btnNext.disabled = false; btnNext.innerHTML = M.send || 'Envoyer';
+      sending = false; btnBack.disabled = false; err('send', true); btnNext.disabled = false; btnNext.innerHTML = M.send || 'Envoyer';
     });
   }
   show(0);
