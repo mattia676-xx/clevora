@@ -15,7 +15,7 @@ scadenza delle 48 ore, sicurezza (ogni agenzia vede solo i suoi dati, il proprie
 - Contestazione entro 7 giorni: se accettata, il prezzo torna in crediti.
 - Doppioni (stessa e-mail e stesso comune in 90 giorni), robot e invii troppo veloci non vanno alle agenzie.
 - Chi ha già un mandato con un'agenzia finisce "Da controllare" nel pannello.
-- RGPD: dati dei proprietari cancellati dopo 24 mesi, cancellazione su richiesta dal pannello.
+- RGPD: nessuna anonimizzazione automatica per anzianità. Verificare manualmente la necessità della conservazione e gestire le richieste di cancellazione dal pannello. Per installazioni precedenti eseguire database/003_conservazione_richieste.sql.
 
 ## Accensione (circa 20 minuti, quando c'è il progetto Supabase)
 1. SQL Editor: esegui `database/001_clevora.sql`, poi `database/002_cron.sql` (sostituisci `<PROJECT_URL>`).

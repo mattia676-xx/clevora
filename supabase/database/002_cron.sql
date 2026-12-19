@@ -11,8 +11,6 @@ select cron.schedule('clv-mail-outbox', '*/5 * * * *', $c$
     headers := jsonb_build_object('Content-Type','application/json','x-cron-secret',(select value from private.app_secrets where name='cron_secret')),
     body := '{}'::jsonb)
 $c$);
--- RGPD: dati dei proprietari cancellati dopo 24 mesi
-select cron.schedule('clv-gdpr', '40 3 * * 0', $c$
-  update public.leads set first_name=null,last_name=null,email=null,phone=null,street=null,message=null,consent_text=null,source_url=null,referrer=null,utm='{}',status='erased'
-  where created_at < now() - interval '24 months' and status <> 'erased'
-$c$);
+-- Le richieste non scadono automaticamente. Disattiva solo il vecchio job.
+select cron.alter_job(jobid, active := false)
+from cron.job where jobname = 'clv-gdpr' and active;
