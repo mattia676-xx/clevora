@@ -14,7 +14,11 @@
 
   // pré-remplissage depuis l'accueil (?type=&commune=)
   var q = new URLSearchParams(location.search);
-  if (q.get('type')) { var r = form.querySelector('input[name="type"][value="' + q.get('type') + '"]'); if (r) r.checked = true; }
+  if (q.get('type')) {
+    form.querySelectorAll('input[name="type"]').forEach(function (r) {
+      if (r.value === q.get('type')) r.checked = true;
+    });
+  }
   if (q.get('commune')) { var s = $('commune'); for (var i = 0; i < s.options.length; i++) if (s.options[i].text === q.get('commune')) s.selectedIndex = i; }
   // brouillon de session
   try { var d = JSON.parse(sessionStorage.getItem(KEY) || '{}'); Object.keys(d).forEach(function (k) { var e = $(k); if (!e || q.get(k)) return; if (e.length !== undefined && e.tagName !== 'SELECT') { [].forEach.call(e, function (x) { x.checked = [].concat(d[k]).indexOf(x.value) > -1; }); } else if (e.type !== 'checkbox') e.value = d[k]; }); } catch (e) {}
@@ -84,7 +88,7 @@
       hp: val('website'), elapsed_ms: Date.now() - started
     };
   }
-  // copia della richiesta nel CRM di Mattia (sezione Clevora): così nessuna richiesta va persa, anche in modalità demo
+  // Copia nel CRM soltanto dopo l’accettazione del servizio attivo.
   function toCrm(p) {
     var c = window.CLEVORA_CONFIG || {}; if (!c.crmUrl || !c.crmKey || !p.email) return Promise.resolve(false);
     var msg = ['Stima ' + p.property_type + ' · ' + p.commune + (p.locality ? ' (' + p.locality + ')' : ''), p.surface ? p.surface + ' m²' : '',
@@ -99,12 +103,12 @@
   function submit() {
     if(sending) return;
     var p = payload();
-    if (p.hp) { location.href = C.thanks; return; }
+    if (p.hp) return;
     sending = true; btnBack.disabled = true;
     btnNext.disabled = true; btnNext.textContent = (M.sending || '…') + '…'; err('send', false);
     if (window.CLEVORA_DEMO) {
-      var crm = toCrm(p);
-      crm.then(function (ok) { try { sessionStorage.removeItem(KEY); } catch (e) {} location.href = C.thanks + (ok === true ? '?crm=1' : '?demo=1'); });
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      location.href = C.thanks + '?demo=1';
       return;
     }
     if (!window.supabase) {
@@ -125,5 +129,5 @@
     });
   }
   show(0);
-  if (window.CLEVORA_DEMO) { var b = document.createElement('div'); b.className = 'demo-banner'; b.textContent = 'Demo'; document.body.appendChild(b); }
+  if (window.CLEVORA_DEMO) { var b = document.createElement('div'); b.className = 'demo-banner'; b.textContent = ({it:'Demo · Nessun invio alle agenzie o al CRM',en:'Demo · Nothing is sent to agencies or the CRM',de:'Demo · Keine Übermittlung an Agenturen oder das CRM',fr:'Démo · Aucun envoi aux agences ni au CRM'})[C.lang] || 'Demo'; document.body.appendChild(b); }
 })();
