@@ -129,5 +129,5 @@
     });
   }
   show(0);
-  if (window.CLEVORA_DEMO) { var b = document.createElement('div'); b.className = 'demo-banner'; b.textContent = ({it:'Demo · Nessun invio alle agenzie o al CRM',en:'Demo · Nothing is sent to agencies or the CRM',de:'Demo · Keine Übermittlung an Agenturen oder das CRM',fr:'Démo · Aucun envoi aux agences ni au CRM'})[C.lang] || 'Demo'; document.body.appendChild(b); }
+  if (window.CLEVORA_DEMO) { var b = document.createElement('div'); b.className = 'note'; b.setAttribute('role','note'); b.textContent = ({it:'Demo · Nessun invio alle agenzie o al CRM',en:'Demo · Nothing is sent to agencies or the CRM',de:'Demo · Keine Übermittlung an Agenturen oder das CRM',fr:'Démo · Aucun envoi aux agences ni au CRM'})[C.lang] || 'Demo'; form.querySelector('.progress').before(b); }
 })();
