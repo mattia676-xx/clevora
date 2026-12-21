@@ -62,7 +62,10 @@
   }
   // un clic sur une option avance automatiquement aux étapes 1 et 4
   form.querySelectorAll('input[name="type"]').forEach(function (r) { r.addEventListener('change', function () { err('type', false); setTimeout(function () { if (cur === 0) show(1); }, 260); }); });
-  form.querySelectorAll('input[name="agencies_wanted"]').forEach(function (r) { r.addEventListener('change', consentText); });
+  form.querySelectorAll('input[name="agencies_wanted"]').forEach(function (r) { r.addEventListener('change', function () {
+    $('consent_share').checked = false;
+    consentText();
+  }); });
 
   btnBack.addEventListener('click', function () { if (cur > 0) show(cur - 1); });
   btnNext.addEventListener('click', function () {
@@ -100,8 +103,11 @@
       .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
   }
   var sending = false;
+  var sendWarning = form.querySelector('.err[data-for="send"]');
+  var defaultWarning = sendWarning && sendWarning.textContent;
   function submit() {
     if(sending) return;
+    if (sendWarning) sendWarning.textContent = defaultWarning;
     var p = payload();
     if (p.hp) return;
     sending = true; btnBack.disabled = true;
@@ -115,9 +121,16 @@
       sending = false; btnBack.disabled = false; err('send', true); btnNext.disabled = false; btnNext.innerHTML = M.send || 'Envoyer';
       return;
     }
+    save();
+    var locked = Array.from(form.querySelectorAll('input:enabled, select:enabled, textarea:enabled'));
+    locked.forEach(function (field) { field.disabled = true; });
+    form.setAttribute('aria-busy', 'true');
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 18000);
     Promise.resolve().then(function () {
     var cfg = window.CLEVORA_CONFIG, sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false } });
-    return sb.rpc('submit_lead', { p: p });
+    var request = sb.rpc('submit_lead', { p: p });
+    return request.abortSignal(controller.signal);
     }).then(function (res) {
       if (res.error || !res.data || !res.data.ok) throw res.error || new Error('rejected');
       try { sessionStorage.removeItem(KEY); } catch (e) {}
@@ -126,6 +139,20 @@
       location.href = C.thanks + (res.data.available === 0 ? '?wait=1' : '');
     }).catch(function () {
       sending = false; btnBack.disabled = false; err('send', true); btnNext.disabled = false; btnNext.innerHTML = M.send || 'Envoyer';
+      var warning = form.querySelector('.err[data-for="send"]');
+      if (warning) {
+        warning.setAttribute('role','alert');
+        if (controller.signal.aborted) warning.textContent = ({
+          it:'Nessuna conferma ricevuta. I dati sono rimasti nel modulo. Controlla la posta prima di riprovare.',
+          fr:'Aucune confirmation reçue. Vos données sont restées dans le formulaire. Vérifiez vos e-mails avant de réessayer.',
+          en:'No confirmation received. Your entries are still in the form. Check your email before trying again.',
+          de:'Keine Bestätigung erhalten. Ihre Eingaben sind noch im Formular. Prüfen Sie vor einem erneuten Versuch Ihre E-Mails.'
+        })[C.lang] || M.send_error || warning.textContent;
+      }
+    }).finally(function () {
+      clearTimeout(timer);
+      locked.forEach(function (field) { field.disabled = false; });
+      form.removeAttribute('aria-busy');
     });
   }
   show(0);
