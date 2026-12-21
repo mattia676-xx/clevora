@@ -386,3 +386,4 @@ textarea.input{min-height:110px;resize:vertical}
 .hero .eyebrow,.hero em,.hero h1 em,.bg-ink .eyebrow,.bg-ink em,.split-cta .eyebrow,.split-cta em,.plan.featured .eyebrow,.plan.featured em,.sec-ink em,.sec-ink .eyebrow,.phead.dark em,.phead.dark .eyebrow,.phead.dark h1 em{color:var(--brass-l)!important}
 body:not(.menu-open) .hdr.on-dark:not(.solid){background:rgba(21,34,32,.82)}
 .hdr.on-dark:not(.solid) .brand,.menu-open .hdr .brand{color:#fff}.hdr .langs a:not([aria-current=true]){opacity:.92}
+@media (max-width:480px){.btn.btn-light{max-width:100%;white-space:normal;text-align:center;padding:12px 18px;overflow-wrap:anywhere}}

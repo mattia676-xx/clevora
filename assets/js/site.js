@@ -96,3 +96,14 @@
 
   onScroll();
 })();
+
+// Preserve keyboard focus when a smooth-scroll handler overrides anchor navigation.
+document.addEventListener('click', function (event) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+  var link = event.target.closest && event.target.closest('a.skip[href^="#"], a.skip-link[href^="#"]');
+  if (!link || !link.hash) return;
+  var target = document.getElementById(link.hash.slice(1));
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({preventScroll: true});
+}, true);
