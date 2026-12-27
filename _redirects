@@ -1,0 +1,4 @@
+# Cartella interna (schema database, funzioni, note): non deve essere pubblica.
+# Cloudflare Pages accetta solo 200/301/302/303/307/308 nei redirect, quindi si rimanda alla pagina 404.
+/supabase /404.html 302
+/supabase/* /404.html 302
