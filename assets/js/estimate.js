@@ -132,7 +132,9 @@
     var request = sb.rpc('submit_lead', { p: p });
     return request.abortSignal(controller.signal);
     }).then(function (res) {
-      if (res.error || !res.data || !res.data.ok) throw res.error || new Error('rejected');
+      if (res.error || !res.data || res.data.ok !== true ||
+          typeof res.data.ref !== 'string' || !/^CL[0-9]+$/.test(res.data.ref) ||
+          !Number.isInteger(res.data.available) || res.data.available < 0) throw res.error || new Error('rejected');
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       // La richiesta è stata accettata. Solo ora invia la copia al CRM.
       toCrm(p);
